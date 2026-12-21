@@ -12,7 +12,6 @@ export default function EmotionRegistry({
 }) {
   const [cache] = useState(() => {
     const cache = createCache({ key: "css", prepend: true });
-    // SSR 시 스타일이 cache.inserted에 문자열로 수집되도록 함
     cache.compat = true;
     return cache;
   });
