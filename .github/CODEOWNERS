@@ -1,0 +1,5 @@
+# 기본 오너 — 모든 파일의 리뷰 요청은 x0gux에게 감
+* @x0gux
+
+# 예시) 특정 경로를 특정 팀원에게 위임할 때 (아래 규칙이 위 규칙보다 우선)
+# /src/components/icons/ @teammate-id

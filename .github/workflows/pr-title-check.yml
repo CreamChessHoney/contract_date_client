@@ -1,0 +1,21 @@
+name: PR Title Check
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate PR title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if ! printf '%s' "$TITLE" | grep -qE '^(feat|fix|refactor|chore|docs|test|style|design|comment|rename|remove|init|setting|ai)(\(.+\))? :: .+'; then
+            echo "❌ PR 제목은 '타입 :: 내용' 형식이어야 합니다."
+            echo "   예시) feat :: 로그인 화면 추가, fix :: 바텀바 아이콘 fill 오류"
+            echo "   사용 가능한 타입: feat, fix, refactor, chore, docs, test, style, design, comment, rename, remove, init, setting, ai"
+            exit 1
+          fi
+          echo "✅ PR 제목 컨벤션 통과"
