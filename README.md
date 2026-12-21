@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Contract Date
+
+크리스마스 계약 연애 서비스 **오늘만!계약연애소**의 프론트엔드 레포입니다.
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, Turbopack)
+- **Language**: TypeScript (strict)
+- **Styling**: Emotion (`@emotion/styled`)
+- **Font**: `next/font/local` — Pretendard Variable, HS, OK
+- **Compiler**: React Compiler
+- **Commit Automation**: Husky + commitlint
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+# 설치 (husky 훅이 prepare 스크립트로 자동 설치됩니다)
+npm i
+
+# 개발 서버
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+
+# 프로덕션 빌드 / 실행
+npm run build
+npm run start
+
+# 린트
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Project Structure
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```
+src/
+├── app/           # Next.js App Router (라우트, 레이아웃, 글로벌 스타일)
+├── components/    # 공용 컴포넌트 (icons, modal 등)
+├── lib/           # 유틸리티 (Emotion 레지스트리, 폰트 설정, 날짜 계산)
+└── fonts/         # 로컬 폰트 파일 (next/font로 로드)
+public/
+└── assets/        # URL로 참조하는 정적 에셋 (배경 SVG 등)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+> 참고: `import`로 가져오는 것은 `src/`, URL 문자열로 참조하는 것만 `public/`에 둡니다.
 
-## Learn More
+## Convention
 
-To learn more about Next.js, take a look at the following resources:
+### Branch
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+<type>/#<issue-number>-<short-description>
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+예시: `feat/#12-user-login`
 
-## Deploy on Vercel
+### Commit
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+<type>(<scope>) :: <subject>
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Husky(commit-msg 훅)로 형식이 강제됩니다. 형식을 어기면 커밋이 거부됩니다.
+
+| 타입     | 용도                    |
+| -------- | ----------------------- |
+| feat     | 새로운 기능             |
+| fix      | 버그 수정               |
+| refactor | 리팩토링 (동작 변화 없음) |
+| chore    | 설정, 의존성 등 기타    |
+| docs     | 문서 작업               |
+| test     | 테스트 코드             |
+| style    | 코드 포맷/스타일        |
+| design   | UI 스타일링             |
+| comment  | 주석                    |
+| rename   | 이름/경로 변경          |
+| remove   | 파일/코드 삭제          |
+| init     | 초기 설정               |
+| setting  | 환경 설정               |
+| ai       | AI 관련 작업            |
+
+예시: `feat :: 로그인 화면 추가`, `fix(navbar) :: 아이콘 fill 오류 수정`
+
+### PR
+
+```
+<type> :: <간결한 설명>
+```
+
+예시: `feat :: 소셜 로그인 기능 추가`
+
+GitHub Actions(`pr-title-check.yml`)가 PR 제목 형식을 검사합니다.
+
+## Automation
+
+- **이슈 템플릿**: `.github/ISSUE_TEMPLATE/` — Feature / Bug / Refactor / Chore / Docs / AI Task
+- **PR 템플릿**: `.github/PULL_REQUEST_TEMPLATE.md`
+- **커밋 메시지 검사**: Husky + commitlint (`.husky/commit-msg`)
+- **PR 제목 검사**: GitHub Actions (`.github/workflows/pr-title-check.yml`)
+- **CODEOWNERS**: 모든 PR에 리뷰 요청 자동 지정
