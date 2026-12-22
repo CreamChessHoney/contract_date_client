@@ -1,3 +1,4 @@
+
 name: PR Title Check
 
 on:
@@ -12,9 +13,9 @@ jobs:
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: |
-          if ! printf '%s' "$TITLE" | grep -qE '^(feat|fix|refactor|chore|docs|test|style|design|comment|rename|remove|init|setting|ai)(\(.+\))? :: .+'; then
-            echo "❌ PR 제목은 '타입 :: 내용' 형식이어야 합니다."
-            echo "   예시) feat :: 로그인 화면 추가, fix :: 바텀바 아이콘 fill 오류"
+          if ! printf '%s' "$TITLE" | grep -qE '^(feat|fix|refactor|chore|docs|test|style|design|comment|rename|remove|init|setting|ai)/#[0-9]+ .+'; then
+            echo "❌ PR 제목은 '타입/#이슈번호 내용' 형식이어야 합니다."
+            echo "   예시) feat/#1 퍼블리싱, fix/#12 로그인 오류 수정"
             echo "   사용 가능한 타입: feat, fix, refactor, chore, docs, test, style, design, comment, rename, remove, init, setting, ai"
             exit 1
           fi
