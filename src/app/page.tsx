@@ -3,8 +3,10 @@
 import styled from "@emotion/styled";
 import dDay from "@/lib/calculatedday";
 
-import Bottomgradient from "@/components/home/bottomgradient";
+import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
+
+import { DayFillterBox, PlaceFillterBox, TicketBox } from "@/components/home/home";
 
 const Mockcouple = 29;
 
@@ -22,6 +24,11 @@ const Home = () => {
         <MainTitle>계약연애소</MainTitle>
       </TitleContainer>
 
+      <FillterContainer>
+        <DayFillterBox />
+        <PlaceFillterBox />
+      </FillterContainer>
+      <TicketBox />
       <Bottomgradient />
       <Navbar />
     </HomeLayout>
@@ -78,4 +85,12 @@ const InfoContainer = styled.div`
   flex-direction : column;
   align-items: end;
   width : 100%;
+`
+const FillterContainer = styled.div`
+  display : flex;
+  flex-direction : row;
+  align-items: center;
+  width : 100%;
+  justify-content: start;
+  gap: 2em;
 `
