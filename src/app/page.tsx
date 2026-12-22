@@ -2,13 +2,9 @@
 
 import styled from "@emotion/styled";
 import { useEffect, useState } from "react";
-import dDay from "@/lib/calculatedday";
 
-import Bottomgradient from "@/components/home/bottomgradient";
-import Navbar from "@/components/common/navbar";
+import Bottomgradient from "@/components/common/bottomgradient";
 import { loginWithKakao } from "@/lib/kakao";
-
-const Mockcouple = 29;
 
 const Home = () => {
   const [isKakaoReady, setIsKakaoReady] = useState(false);
@@ -94,20 +90,6 @@ const MainTitle = styled.p`
   font-size: 64px;
   color : #FFBF00;
 `
-const DdayTitle = styled.p`
-  font-family: var(--font-hs);
-  font-size: 32px;
-  color : #fafafaff;
-`
-const CoupleText = styled.p`
-  font-family: var(--font-ok);
-  font-size: 20px;
-  color : #fafafaff;
-`
-const CoupleCount = styled.span`
-  font-size: 30px;
-  color : #FFBF00;
-`
 const TitleBox = styled.div`
   display: inline-block;
   transform: rotate(-6deg);
@@ -123,9 +105,3 @@ const TitleContainer = styled.div`
   margin: 250px auto 0;
 `
 
-const InfoContainer = styled.div`
-  display : flex;
-  flex-direction : column;
-  align-items: end;
-  width : 100%;
-`
