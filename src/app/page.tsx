@@ -1,16 +1,20 @@
 'use client'
 
+import { useState } from "react";
 import styled from "@emotion/styled";
 import dDay from "@/lib/calculatedday";
 
 import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
 
-import { DayFillterBox, PlaceFillterBox, TicketBox } from "@/components/home/home";
+import { DayFillterBox, PlaceFillterBox, TicketBox, Addticketbutton } from "@/components/home/home";
 
 const Mockcouple = 29;
 
 const Home = () => {
+  const [day, setDay] = useState("전체");
+  const [place, setPlace] = useState("전체");
+
   return (
     <HomeLayout>
       <InfoContainer>
@@ -24,11 +28,13 @@ const Home = () => {
         <MainTitle>계약연애소</MainTitle>
       </TitleContainer>
 
+      <Addticketbutton />
+
       <FillterContainer>
-        <DayFillterBox />
-        <PlaceFillterBox />
+        <DayFillterBox value={day} onChange={setDay} />
+        <PlaceFillterBox value={place} onChange={setPlace} />
       </FillterContainer>
-      <TicketBox />
+      <TicketBox day={day} place={place} />
       <Bottomgradient />
       <Navbar />
     </HomeLayout>

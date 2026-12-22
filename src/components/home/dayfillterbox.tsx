@@ -3,21 +3,23 @@
 
 import Fillter from "./fillter";
 import styled from "@emotion/styled";
-import { useState } from "react";
 
-const DayFillterBox = () => {
+interface DayFillterBoxProps {
+    value: string,
+    onChange: (value: string) => void
+}
+
+const DayFillterBox = ({ value, onChange }: DayFillterBoxProps) => {
     const day: string[] = ["전체", "12/24", "12/25"];
-
-    const [days, setDay] = useState(day[0]);
 
     return (
         <FillterLayout>
             {day.map((item) => (
                 <Fillter
                     key={item}
-                    isCheck={item === days}
+                    isCheck={item === value}
                     item={item}
-                    onClick={() => setDay(item)}
+                    onClick={() => onChange(item)}
                 />
             ))}
         </FillterLayout>
