@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { pretendard, hsFont, okFont } from "@/lib/fonts";
 import EmotionRegistry from "@/lib/EmotionRegistry";
+import KakaoScript from "@/components/common/KakaoScript";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${pretendard.variable} ${hsFont.variable} ${okFont.variable}`}
     >
       <body>
+        <KakaoScript />
         <EmotionRegistry>{children}</EmotionRegistry>
       </body>
     </html>
