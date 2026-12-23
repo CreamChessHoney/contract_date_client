@@ -2,63 +2,20 @@
 
 import styled from "@emotion/styled";
 import { useId, useState, type FormEvent } from "react";
-import Modal, { type ModalOptions } from "../common/modal";
+import QuestionField from "./questionfield";
+import SubmissionDialog from "./submissiondialog";
 
 const defaultQuestions = [
     "타본 제일 무서운 놀이기구를 알려주세요",
     "이번 만남에서 가장 기대되는 것을 알려주세요",
 ];
 
-type SubmissionStep = "check" | "complete";
-
-interface QuestionFieldProps {
-    name: string;
-    prompt: string;
-    value: string;
-    onChange: (name: string, value: string) => void;
-    placeholder?: string;
-    required?: boolean;
-}
-
-const QuestionField = ({
-    name, prompt, value, onChange, placeholder = "입력하기", required,
-}: QuestionFieldProps) => (
-    <QuestionRow>
-        <span>{prompt}</span>
-        <AnswerRow>
-            <span aria-hidden="true">A.</span>
-            <AnswerInput
-                name={name}
-                value={value}
-                placeholder={placeholder}
-                required={required}
-                onChange={(event) => onChange(name, event.target.value)}
-            />
-        </AnswerRow>
-    </QuestionRow>
-);
-
 const QuestionnaireForm = ({ questions = defaultQuestions }: { questions?: string[] }) => {
     const titleId = useId();
     const [answers, setAnswers] = useState<Record<string, string>>({});
     const [hasAgreed, setHasAgreed] = useState(false);
-    const [submissionStep, setSubmissionStep] = useState<SubmissionStep | null>(null);
+    const [showSubmission, setShowSubmission] = useState(false);
     const canSubmit = hasAgreed && questions.every((_, index) => Boolean(answers[index]?.trim()));
-
-    const modalOptions: Record<SubmissionStep, ModalOptions> = {
-        check: {
-            title: "고칠 내용은 없는지 한 번 더 확인해 주세요!",
-            primaryAction: {
-                label: "제출 완료하기",
-                onClick: () => setSubmissionStep("complete"),
-            },
-            secondaryAction: { label: "취소" },
-        },
-        complete: {
-            title: "지원이 완료되었어요!",
-            primaryAction: { label: "돌아가기" },
-        },
-    };
 
     const updateAnswer = (name: string, value: string) => {
         setAnswers((previous) => ({ ...previous, [name]: value }));
@@ -67,7 +24,7 @@ const QuestionnaireForm = ({ questions = defaultQuestions }: { questions?: strin
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (canSubmit) {
-            setSubmissionStep("check");
+            setShowSubmission(true);
         }
     };
 
@@ -112,13 +69,7 @@ const QuestionnaireForm = ({ questions = defaultQuestions }: { questions?: strin
                 </AgreementLabel>
                 <SubmitButton type="submit" disabled={!canSubmit}>제출하기</SubmitButton>
             </FormFooter>
-            {submissionStep && (
-                <Modal
-                    step={submissionStep}
-                    options={modalOptions[submissionStep]}
-                    onClose={() => setSubmissionStep(null)}
-                />
-            )}
+            {showSubmission && <SubmissionDialog onClose={() => setShowSubmission(false)} />}
         </FormLayout>
     );
 };
@@ -191,39 +142,6 @@ const QuestionList = styled.div`
     &::-webkit-scrollbar-thumb {
         border-radius: 4px;
         background: #258509;
-    }
-`;
-
-const QuestionRow = styled.label`
-    display: grid;
-    gap: 6px;
-    min-inline-size: 0;
-    font-size: 13px;
-    line-height: 1.4;
-    font-weight: 400;
-`;
-
-const AnswerRow = styled.span`
-    display: flex;
-    align-items: center;
-    gap: 8px;
-`;
-
-const AnswerInput = styled.input`
-    flex: 1;
-    min-inline-size: 0;
-    border: 0;
-    border-radius: 8px;
-    padding: 3px 9px;
-    background: var(--question-field-background);
-    color: inherit;
-    font: inherit;
-    font-size: 16px;
-    line-height: 1.25;
-
-    &::placeholder {
-        color: #e0ebdc;
-        opacity: 1;
     }
 `;
 

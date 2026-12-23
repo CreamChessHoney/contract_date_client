@@ -1,5 +1,4 @@
-import type { TicketData } from "@/components/home/ticket";
-import type { TicketEntry } from "@/components/home/ticketbox";
+import type { TicketEntry, TicketRepository } from "@/domain/tickets/ticket";
 
 const storeName = "tickets";
 
@@ -28,13 +27,16 @@ async function runRequest<T>(
     }
 }
 
-export async function loadTickets(): Promise<TicketEntry[]> {
-    const rows: (TicketData & { id: number })[] = await runRequest("readonly", store => store.getAll());
-    return rows.reverse().map(row => ({ ...row, id: `added-${row.id}` }));
-}
+type StoredTicket = Omit<TicketEntry, "id"> & { id: number };
 
-export async function saveTicket(ticket: TicketData, photo: File | null): Promise<TicketEntry> {
-    const entry = { ...ticket, photo };
-    const id = await runRequest("readwrite", store => store.add(entry));
-    return { ...entry, id: `added-${id}` };
-}
+export const indexedDbTickets: TicketRepository = {
+    async loadTickets() {
+        const rows: StoredTicket[] = await runRequest("readonly", store => store.getAll());
+        return rows.reverse().map(row => ({ ...row, id: `added-${row.id}` }));
+    },
+
+    async saveTicket(ticket) {
+        const id = await runRequest("readwrite", store => store.add(ticket));
+        return { ...ticket, id: `added-${id}` };
+    },
+};

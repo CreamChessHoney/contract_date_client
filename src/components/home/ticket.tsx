@@ -2,33 +2,14 @@
 'use client'
 
 import styled from "@emotion/styled";
-import Image from "next/image";
-import { useEffect, useId, useState } from "react";
-import Modal from "../common/modal";
-import QuestionnaireForm from "./questionnaireform";
+import { useId, useState } from "react";
+import type { TicketEntry } from "@/domain/tickets/ticket";
+import QuestionnaireForm from "./application/questionnaireform";
+import TicketDetailButton from "./ticketdetailbutton";
 
-export interface TicketData {
-    place: string,
-    location: string,
-    day?: string,
-    time?: string,
-    des: string,
-    tags: string[],
-    questions?: string[],
-    image?: { src: string, alt: string },
-    photo?: Blob | null
-}
-
-const Ticket = ({ data }: { data: TicketData }) => {
+const Ticket = ({ data }: { data: TicketEntry }) => {
     const [isOpen, setIsOpen] = useState(false);
-    const [isDetailOpen, setIsDetailOpen] = useState(false);
-    const [photoUrl, setPhotoUrl] = useState<string>();
     const panelId = useId();
-    const detailImage = photoUrl ? { src: photoUrl, alt: `${data.place} 티켓 사진` } : data.image;
-
-    useEffect(() => () => {
-        if (photoUrl) URL.revokeObjectURL(photoUrl);
-    }, [photoUrl]);
 
     return (
         <TicketWrapper data-open={isOpen}>
@@ -47,30 +28,21 @@ const Ticket = ({ data }: { data: TicketData }) => {
                 </LeftBlock>
 
                 <CenterBlock>
-                    <InfroBox>
+                    <InfoBox>
                         <Des>{data.des}</Des>
 
-                        <RightBlock>
-                            <SupportBtn
+                        <TicketActions>
+                            <button
                                 type="button"
                                 aria-controls={panelId}
                                 aria-expanded={isOpen}
                                 onClick={() => setIsOpen((prev) => !prev)}
                             >
                                 지원하기
-                            </SupportBtn>
-                            <SupportBtn
-                                type="button"
-                                aria-haspopup="dialog"
-                                onClick={() => {
-                                    if (data.photo) setPhotoUrl(URL.createObjectURL(data.photo));
-                                    setIsDetailOpen(true);
-                                }}
-                            >
-                                상세정보
-                            </SupportBtn>
-                        </RightBlock>
-                    </InfroBox>
+                            </button>
+                            <TicketDetailButton ticket={data} />
+                        </TicketActions>
+                    </InfoBox>
 
                     <TagRow>
                         {data.tags.map((tag, index) => (
@@ -85,32 +57,6 @@ const Ticket = ({ data }: { data: TicketData }) => {
                     <QuestionnaireForm questions={data.questions} />
                 </FormClip>
             </FormPanel>
-
-            {isDetailOpen && (
-                <Modal
-                    options={{
-                        title: `${data.place} 상세정보`,
-                        hideTitle: true,
-                        showCloseButton: true,
-                        content: detailImage && (
-                            <DetailMedia>
-                                <Image
-                                    src={detailImage.src}
-                                    alt={detailImage.alt}
-                                    unoptimized={Boolean(photoUrl)}
-                                    fill
-                                    sizes="(max-width: 392px) 80vw, 306px"
-                                />
-                            </DetailMedia>
-                        ),
-                        description: data.des,
-                    }}
-                    onClose={() => {
-                        setIsDetailOpen(false);
-                        setPhotoUrl(undefined);
-                    }}
-                />
-            )}
         </TicketWrapper>
     )
 }
@@ -144,13 +90,6 @@ const LeftBlock = styled.div`
     flex: 0 1 35%;
     max-width: 130px;
     min-width: 0;
-`;
-
-const RightBlock = styled.div`
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    flex-shrink: 0;
 `;
 
 const Day = styled.p`
@@ -248,46 +187,43 @@ const LocationBox = styled.div`
     overflow: hidden;
 `;
 
-const SupportBtn = styled.button`
-    width: 40px;
-    height: 16px;
+const TicketActions = styled.div`
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
     flex-shrink: 0;
-    border-radius: 20px;
-    border: none;
-    background: #FFBF00;
-    color: #B90505;
-    font-family: Pretendard;
-    font-size: 8px;
-    font-style: normal;
-    font-weight: 800;
-    line-height: normal;
-    cursor: pointer;
-    text-align: center;
-    padding: 0;
 
-    transition: all 0.2s ease-in-out;
+    > button {
+        width: 40px;
+        height: 16px;
+        flex-shrink: 0;
+        border-radius: 20px;
+        border: none;
+        background: #FFBF00;
+        color: #B90505;
+        font-family: Pretendard;
+        font-size: 8px;
+        font-style: normal;
+        font-weight: 800;
+        line-height: normal;
+        cursor: pointer;
+        text-align: center;
+        padding: 0;
+        transition: all 0.2s ease-in-out;
 
-    &:hover {
-        background: #d5a000ff;
+        &:hover {
+            background: #d5a000ff;
+        }
     }
 `;
 
-const InfroBox = styled.div`
+const InfoBox = styled.div`
     display: flex;
     flex-direction: row;
     gap: 8px;
     align-items: center;
     min-width: 0;
     width: 100%;
-`;
-
-const DetailMedia = styled.div`
-    position: relative;
-    aspect-ratio: 308 / 150;
-
-    img {
-        object-fit: cover;
-    }
 `;
 
 const FormPanel = styled.div`

@@ -4,9 +4,10 @@
 import styled from "@emotion/styled";
 import { useRef, useState } from "react";
 import Modal, { type ModalHandle } from "../common/modal";
-import AddTicketForm, { type RegisterTicket } from "./addticketform";
+import type { RegisterTicket } from "@/domain/tickets/ticket";
+import AddTicketForm from "./addticketform";
 
-const Addticketbutton = ({ onRegister }: { onRegister: RegisterTicket }) => {
+const AddTicketButton = ({ onRegister }: { onRegister: RegisterTicket }) => {
     const [isOpen, setIsOpen] = useState(false);
     const modalRef = useRef<ModalHandle>(null);
 
@@ -27,9 +28,9 @@ const Addticketbutton = ({ onRegister }: { onRegister: RegisterTicket }) => {
                         content: (
                             <AddTicketForm
                                 onCancel={dismiss}
-                                onRegister={async (ticket, photo) => {
+                                onRegister={async ticket => {
                                     const modal = modalRef.current;
-                                    await onRegister(ticket, photo);
+                                    await onRegister(ticket);
                                     modal?.dismiss();
                                 }}
                             />
@@ -42,7 +43,7 @@ const Addticketbutton = ({ onRegister }: { onRegister: RegisterTicket }) => {
     );
 };
 
-export default Addticketbutton;
+export default AddTicketButton;
 
 
 const TicketLayout = styled.button`
