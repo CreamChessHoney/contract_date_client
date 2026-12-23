@@ -23,6 +23,7 @@ const tagGroups = [
 const splitPayment = "칼N빵";
 const paymentOptions = [splitPayment, "방장 올인"];
 const descriptionLimit = 300;
+const maxQuestions = 3;
 
 interface ChoicesProps {
     name: string;
@@ -55,8 +56,49 @@ const Choices = ({ name, label, options, value, onSelect, isLocation }: ChoicesP
     );
 };
 
+const TicketQuestions = ({ active, saving }: { active: boolean; saving: boolean }) => {
+    const [rows, setRows] = useState<number[]>([0]);
+    const nextId = useRef(1);
+    const headingRef = useRef<HTMLHeadingElement>(null);
+
+    useEffect(() => {
+        if (active) headingRef.current?.focus();
+    }, [active]);
+
+    return (
+        <QuestionStep hidden={!active} disabled={!active || saving}>
+            <FormHeader>
+                <QuestionHeading ref={headingRef} tabIndex={-1}>사전질문 추가</QuestionHeading>
+                <p>지원자에게 묻고 싶은 질문을 1개 이상, 최대 {maxQuestions}개까지 작성해 주세요.</p>
+            </FormHeader>
+            <TicketDivider aria-hidden="true" />
+            <FormBody>
+                {rows.map((id, index) => (
+                    <QuestionRow key={id}>
+                        <FieldLabel>
+                            <FieldTitle>질문 {index + 1}</FieldTitle>
+                            <QuestionInput name="question" placeholder="질문을 입력해주세요" required pattern={".*\\S.*"} />
+                        </FieldLabel>
+                        <CancelButton
+                            type="button"
+                            aria-label={`질문 ${index + 1} 삭제`}
+                            disabled={rows.length === 1}
+                            onClick={() => setRows(rows.filter(row => row !== id))}
+                        >삭제</CancelButton>
+                    </QuestionRow>
+                ))}
+                <AddQuestionButton type="button" disabled={rows.length >= maxQuestions} onClick={() => {
+                    const id = nextId.current++;
+                    setRows(previous => [...previous, id]);
+                }}>+ 질문 추가</AddQuestionButton>
+            </FormBody>
+        </QuestionStep>
+    );
+};
+
 const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
     const countId = useId();
+    const [step, setStep] = useState<"details" | "questions">("details");
     const [place, setPlace] = useState("");
     const [isPlaceFocused, setIsPlaceFocused] = useState(false);
     const [description, setDescription] = useState("");
@@ -96,8 +138,15 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
     const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!canRegister) return;
+        if (step === "details") {
+            setStep("questions");
+            return;
+        }
 
         const fields = new FormData(event.currentTarget);
+        const questions = fields.getAll("question").map(value => String(value).trim());
+        if (!questions.length || questions.length > maxQuestions || questions.some(question => !question)) return;
+
         const tags = tagGroups.map(({ name }) => String(fields.get(name)));
         tags.push(payment);
         const price = fields.get("price");
@@ -113,6 +162,7 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
                 time: `${start}~${end}`,
                 des: description.trim(),
                 tags,
+                questions,
             }, photo?.file ?? null);
         } catch {
             setSaving(false);
@@ -120,8 +170,8 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
         }
     };
 
-    return (
-        <FormLayout onSubmit={handleSubmit}>
+    const details = (
+        <div hidden={step !== "details"}>
             <FormHeader>
                 <Choices name="location" label="지역" options={locations} value="잠실" isLocation />
                 <PlaceInput
@@ -210,11 +260,26 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
                     {photoError && <span role="alert">이미지 파일을 선택해주세요.</span>}
                 </PhotoField>
             </FormBody>
+        </div>
+    );
+
+    return (
+        <FormLayout onSubmit={handleSubmit}>
+            {details}
+            <TicketQuestions active={step === "questions"} saving={saving} />
 
             <FormFooter>
                 {saveError && <span role="alert">티켓을 저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해주세요.</span>}
-                <RegisterButton type="submit" disabled={!canRegister}>등록하기</RegisterButton>
-                <CancelButton type="button" onClick={onCancel}>취소</CancelButton>
+                <RegisterButton type="submit" disabled={!canRegister}>
+                    {step === "details" ? "다음" : "등록하기"}
+                </RegisterButton>
+                {step === "questions" && (
+                    <CancelButton type="button" disabled={saving} onClick={() => {
+                        setSaveError(false);
+                        setStep("details");
+                    }}>이전</CancelButton>
+                )}
+                <CancelButton type="button" disabled={saving} onClick={onCancel}>취소</CancelButton>
             </FormFooter>
         </FormLayout>
     );
@@ -567,4 +632,43 @@ const CancelButton = styled.button`
     font: inherit;
     font-size: 12px;
     cursor: pointer;
+`;
+
+const QuestionStep = styled.fieldset`
+    min-width: 0;
+    padding: 0;
+    border: 0;
+
+    button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    p {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+`;
+
+const QuestionHeading = styled.h3`
+    color: #FFBF00;
+    font: 400 24px/1.2 var(--font-hs);
+`;
+
+const QuestionRow = styled.div`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 8px;
+`;
+
+const QuestionInput = styled(PriceInput)`
+    min-height: 32px;
+`;
+
+const AddQuestionButton = styled(RegisterButton)`
+    min-height: 32px;
+    border: 1px dashed #FFBF00;
+    background: transparent;
+    color: #FFBF00;
 `;

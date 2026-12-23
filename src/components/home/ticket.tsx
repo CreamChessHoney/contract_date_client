@@ -14,6 +14,7 @@ export interface TicketData {
     time?: string,
     des: string,
     tags: string[],
+    questions?: string[],
     image?: { src: string, alt: string },
     photo?: Blob | null
 }
@@ -81,7 +82,7 @@ const Ticket = ({ data }: { data: TicketData }) => {
 
             <FormPanel id={panelId} inert={!isOpen}>
                 <FormClip>
-                    <QuestionnaireForm />
+                    <QuestionnaireForm questions={data.questions} />
                 </FormClip>
             </FormPanel>
 
