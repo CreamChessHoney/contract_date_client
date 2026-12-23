@@ -13,7 +13,7 @@ const PlaceFillterBox = ({ value, onChange }: PlaceFillterBoxProps) => {
     const place: string[] = ["전체", "성수", "홍대", "강남", "잠실"];
 
     return (
-        <FillterLayout>
+        <FillterLayout role="group" aria-label="지역 필터">
             {place.map((item) => (
                 <Fillter
                     key={item}

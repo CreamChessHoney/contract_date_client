@@ -11,7 +11,7 @@ interface DayFillter {
 const Fillter = ({ isCheck, item, onClick }: DayFillter) => {
 
     return (
-        <FillterLayout isCheck={isCheck} onClick={onClick}>
+        <FillterLayout type="button" aria-pressed={isCheck} onClick={onClick}>
             {item}
         </FillterLayout>
     )
@@ -20,16 +20,23 @@ const Fillter = ({ isCheck, item, onClick }: DayFillter) => {
 
 export default Fillter;
 
-const FillterLayout = styled.div<{
-    isCheck: boolean,
-}>`
+const FillterLayout = styled.button`
     font-family: var(--font-pretendard);
     font-size: 9px;
     font-weight: 700;
-    color: ${(props) => props.isCheck ? '#921D1D' : '#8F6B00'};
+    color: #8F6B00;
     border-radius: 8px;
-    background-color: ${(props) => props.isCheck ? '#FFBF00' : 'none'};
-    border: ${(props) => props.isCheck ? 'none' : '1px solid #8F6B00'};
+    background-color: transparent;
+    border: 1px solid #8F6B00;
+    &[aria-pressed="true"] {
+        color: #921D1D;
+        background-color: #FFBF00;
+        border-color: transparent;
+    }
+    &:focus-visible {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
     display: inline-flex;
     height: 16px;
     padding: 6px;

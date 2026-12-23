@@ -1,10 +1,17 @@
 'use client'
 import styled from "@emotion/styled";
 
-import Ticket from "./ticket";
+import Ticket, { type TicketData } from "./ticket";
+
+export type TicketEntry = TicketData & { id: string };
+const mockTicketImage = {
+    src: "/assets/ticket-detail-preview.webp",
+    alt: "티켓 상세정보 예시 사진",
+};
 
 const Mockdata = [
     {
+        id: "lotte-world",
         place: "롯데월드",
         location: "잠실",
         day: "12.25",
@@ -13,6 +20,7 @@ const Mockdata = [
         tags: ["칼N빵", "고등학생", "스킨십 X"]
     },
     {
+        id: "seokchon-lake",
         place: "석촌호수",
         location: "잠실",
         day: "12.24",
@@ -21,6 +29,7 @@ const Mockdata = [
         tags: ["각자 결제", "대학생", "스킨십 무관"]
     },
     {
+        id: "seongsu-pop-up",
         place: "성수동",
         location: "성수",
         day: "12.24",
@@ -29,6 +38,7 @@ const Mockdata = [
         tags: ["더치페이", "직장인", "스킨십 X"]
     },
     {
+        id: "mangwon-hangang",
         place: "망원한강공원",
         location: "홍대",
         day: "12.25",
@@ -37,6 +47,7 @@ const Mockdata = [
         tags: ["N빵", "대학생", "동성만"]
     },
     {
+        id: "coex",
         place: "코엑스",
         location: "강남",
         day: "12.25",
@@ -45,6 +56,7 @@ const Mockdata = [
         tags: ["각자 결제", "고등학생", "스킨십 X"]
     },
     {
+        id: "hongdae-board-games",
         place: "홍대 보드게임카페",
         location: "홍대",
         day: "12.24",
@@ -53,6 +65,7 @@ const Mockdata = [
         tags: ["1/N", "대학생", "스킨십 무관"]
     },
     {
+        id: "jamsil-baseball",
         place: "잠실 야구장",
         location: "잠실",
         day: "12.24",
@@ -61,6 +74,7 @@ const Mockdata = [
         tags: ["각자 결제", "직장인", "스킨십 X"]
     },
     {
+        id: "lotte-cinema",
         place: "롯데시네마 월드타워",
         location: "잠실",
         day: "12.25",
@@ -69,6 +83,7 @@ const Mockdata = [
         tags: ["티켓비 N빵", "대학생", "동성만"]
     },
     {
+        id: "garosu-gil",
         place: "가로수길",
         location: "강남",
         day: "12.24",
@@ -77,6 +92,7 @@ const Mockdata = [
         tags: ["각자 결제", "직장인", "스킨십 X"]
     },
     {
+        id: "hongdae-rooftop",
         place: "홍대 루프탑 바",
         location: "홍대",
         day: "12.24",
@@ -85,6 +101,7 @@ const Mockdata = [
         tags: ["각자 결제", "대학생", "동성만"]
     },
     {
+        id: "gangnam-escape-room",
         place: "강남 방탈출카페",
         location: "강남",
         day: "12.25",
@@ -93,6 +110,7 @@ const Mockdata = [
         tags: ["비용 N빵", "고등학생", "스킨십 X"]
     },
     {
+        id: "ttukseom-hangang",
         place: "뚝섬 한강공원",
         location: "성수",
         day: "12.25",
@@ -100,24 +118,26 @@ const Mockdata = [
         des: "보드 타고 카페도 가실 분 구합니다!",
         tags: ["각자 결제", "직장인", "동성만"]
     }
-];
+].map((ticket) => ({ ...ticket, image: mockTicketImage }));
 
 interface TicketBoxProps {
     day: string,
-    place: string
+    place: string,
+    addedTickets?: TicketEntry[]
 }
 
-const TicketBox = ({ day, place }: TicketBoxProps) => {
-    const filteredData = Mockdata.filter((item) => {
-        // 필터는 "12/24" 형식, 티켓 데이터는 "12.24" 형식이라 형식을 맞춰 비교
-        const dayMatch = day === "전체" || item.day === day.replace("/", ".");
+const TicketBox = ({ day, place, addedTickets = [] }: TicketBoxProps) => {
+    const filteredData = [...addedTickets, ...Mockdata].filter((item) => {
+        const dayMatch = day === "전체" || item.day === day;
         const placeMatch = place === "전체" || item.location === place;
         return dayMatch && placeMatch;
     });
 
     return (
         <TicketBoxLayout>
-            {filteredData.map((item, i) => <Ticket key={i} data={item} />)}
+            {filteredData.map((item) => (
+                <Ticket key={item.id} data={item} />
+            ))}
         </TicketBoxLayout>
     )
 }
@@ -125,6 +145,7 @@ const TicketBox = ({ day, place }: TicketBoxProps) => {
 export default TicketBox;
 
 const TicketBoxLayout = styled.div`
+    margin-top : 4%;
     z-index : 0;
     width: 100%;
     flex: 1;
@@ -135,6 +156,9 @@ const TicketBoxLayout = styled.div`
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
     padding: 4px 4px 96px;
+
+    & > article:not(:last-child) {
+        --ticket-gap: 12px;
+    }
 `

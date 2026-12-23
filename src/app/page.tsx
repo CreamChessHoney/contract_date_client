@@ -1,24 +1,50 @@
 'use client'
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
-import dDay from "@/lib/calculatedday";
+import useCountdown from "@/lib/calculatedday";
+import { loadTickets, saveTicket } from "@/lib/ticketstorage";
 
 import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
 
 import { DayFillterBox, PlaceFillterBox, TicketBox, Addticketbutton } from "@/components/home/home";
+import type { RegisterTicket } from "@/components/home/addticketform";
+import type { TicketEntry } from "@/components/home/ticketbox";
 
 const Mockcouple = 29;
 
 const Home = () => {
   const [day, setDay] = useState("전체");
   const [place, setPlace] = useState("전체");
+  const [addedTickets, setAddedTickets] = useState<TicketEntry[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const countdown = useCountdown();
+
+  useEffect(() => {
+    let active = true;
+    loadTickets().then(tickets => {
+      if (active) setAddedTickets(previous => {
+        const existing = new Set(previous.map(ticket => ticket.id));
+        return [...previous, ...tickets.filter(ticket => !existing.has(ticket.id))];
+      });
+    }).catch(() => {
+      if (active) setLoadError(true);
+    });
+    return () => { active = false; };
+  }, []);
+
+  const registerTicket: RegisterTicket = async (ticket, photo) => {
+    const entry = await saveTicket(ticket, photo);
+    setAddedTickets(previous => [entry, ...previous.filter(item => item.id !== entry.id)]);
+    setDay("전체");
+    setPlace("전체");
+  };
 
   return (
     <HomeLayout>
       <InfoContainer>
-        <DdayTitle>D-{dDay}</DdayTitle>
+        <DdayTitle>{countdown}</DdayTitle>
         <CoupleText>총<CoupleCount>{Mockcouple}</CoupleCount>커플 매칭</CoupleText>
       </InfoContainer>
       <TitleContainer>
@@ -28,19 +54,24 @@ const Home = () => {
         <MainTitle>계약연애소</MainTitle>
       </TitleContainer>
 
-      <Addticketbutton />
+      <Addticketbutton onRegister={registerTicket} />
 
       <FillterContainer>
         <DayFillterBox value={day} onChange={setDay} />
         <PlaceFillterBox value={place} onChange={setPlace} />
       </FillterContainer>
-      <TicketBox day={day} place={place} />
+      {loadError && <StorageAlert role="alert">이 브라우저에 저장한 티켓을 불러오지 못했어요.</StorageAlert>}
+      <TicketBox day={day} place={place} addedTickets={addedTickets} />
       <Bottomgradient />
       <Navbar />
     </HomeLayout>
   )
 };
 export default Home;
+
+const StorageAlert = styled.p`
+  color: white;
+`;
 
 const HomeLayout = styled.section`
   min-height: 100vh;

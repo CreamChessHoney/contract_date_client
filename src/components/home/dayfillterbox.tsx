@@ -2,6 +2,7 @@
 'use client'
 
 import Fillter from "./fillter";
+import { ticketDays } from "./ticketdays";
 import styled from "@emotion/styled";
 
 interface DayFillterBoxProps {
@@ -10,15 +11,13 @@ interface DayFillterBoxProps {
 }
 
 const DayFillterBox = ({ value, onChange }: DayFillterBoxProps) => {
-    const day: string[] = ["전체", "12/24", "12/25"];
-
     return (
-        <FillterLayout>
-            {day.map((item) => (
+        <FillterLayout role="group" aria-label="날짜 필터">
+            {["전체", ...ticketDays].map((item) => (
                 <Fillter
                     key={item}
                     isCheck={item === value}
-                    item={item}
+                    item={item.replace(".", "/")}
                     onClick={() => onChange(item)}
                 />
             ))}

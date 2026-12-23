@@ -3,20 +3,20 @@ import styled from "@emotion/styled";
 
 import HomeIcon from "@/components/icons/home";
 import ProfileIcon from "@/components/icons/profile";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const Navbar = () => {
     const pathname = usePathname();
-    const router = useRouter();
     return (
-        <Container>
-            <Item onClick={() => router.push("/")}>
-                <HomeIcon fill={pathname === "/" ? "#FFBF00" : "#FFFFFF"} width="22" height="22" fillOpacity={pathname === "/" ? 1 : 0.55} />
-                <Text_h pathname={pathname}>홈</Text_h>
+        <Container aria-label="주요 메뉴">
+            <Item href="/" aria-current={pathname === "/" ? "page" : undefined}>
+                <HomeIcon aria-hidden="true" />
+                홈
             </Item>
-            <Item onClick={() => router.push("/profile")}>
-                <ProfileIcon fill={pathname === "/profile" ? "#FFBF00" : "#FFFFFF"} width="22" height="22" fillOpacity={pathname === "/profile" ? 1 : 0.55} />
-                <Text_m pathname={pathname}>MY</Text_m>
+            <Item href="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>
+                <ProfileIcon aria-hidden="true" />
+                MY
             </Item>
         </Container>
     )
@@ -24,7 +24,7 @@ const Navbar = () => {
 
 export default Navbar;
 
-const Container = styled.div`
+const Container = styled.nav`
     position: fixed;
     z-index: 4;
     bottom : 2%;
@@ -44,30 +44,17 @@ const Container = styled.div`
     align-items: center;
 `
 
-const Item = styled.div`
+const Item = styled(Link)`
     display: inline-flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    cursor: pointer;
+    color: rgba(255, 255, 255, 0.55);
+    &[aria-current="page"] { color: #FFBF00; }
+    &:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+    font-family: var(--font-pretendard);
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 100%;
 `
-
-const Text_h = styled.p`${({ pathname }: { pathname: string }) => `
-    color: ${pathname === "/" ? "#FFBF00" : "#FFFFFF"};
-    opacity : ${pathname === "/" ? 1 : 0.55};
-    font-family: Pretendard;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 100%;
-`}`
-
-const Text_m = styled.p`${({ pathname }: { pathname: string }) => `
-    color: ${pathname === "/profile" ? "#FFBF00" : "#FFFFFF"};
-    opacity : ${pathname === "/profile" ? 1 : 0.55};
-    font-family: Pretendard;
-    font-size: 12px;
-    font-style: normal;
-    font-weight: 500;
-    line-height: 100%;
-`}`
