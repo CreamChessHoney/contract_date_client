@@ -1,15 +1,32 @@
-function calculateDDay(targetDateStr: string) {
-    const today = new Date();
-    const targetDate = new Date(targetDateStr);
+import { useSyncExternalStore } from "react";
 
-    const diffTime = targetDate.getTime() - today.getTime();
+const dayMs = 24 * 60 * 60 * 1000;
+const koreaOffsetMs = 9 * 60 * 60 * 1000;
+const christmasDay = Date.UTC(2026, 11, 25) / dayMs;
 
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    return diffDays;
+function getCountdown() {
+    const today = Math.floor((Date.now() + koreaOffsetMs) / dayMs);
+    const remaining = christmasDay - today;
+    if (remaining === 0) return "D-DAY";
+    return remaining > 0 ? `D-${remaining}` : `D+${-remaining}`;
 }
 
-const targetDateStr = '2026-12-25';
-const dDay = calculateDDay(targetDateStr);
+function subscribe(onChange: () => void) {
+    let timer: number;
+    function refresh() {
+        window.clearTimeout(timer);
+        onChange();
+        const untilMidnight = dayMs - (Date.now() + koreaOffsetMs) % dayMs;
+        timer = window.setTimeout(refresh, untilMidnight);
+    }
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+        window.clearTimeout(timer);
+        document.removeEventListener("visibilitychange", refresh);
+    };
+}
 
-export default dDay;
+export default function useCountdown() {
+    return useSyncExternalStore(subscribe, getCountdown, () => "D-…");
+}

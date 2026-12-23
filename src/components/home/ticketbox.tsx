@@ -128,7 +128,7 @@ interface TicketBoxProps {
 
 const TicketBox = ({ day, place, addedTickets = [] }: TicketBoxProps) => {
     const filteredData = [...addedTickets, ...Mockdata].filter((item) => {
-        const dayMatch = day === "전체" || item.day === day.replace("/", ".");
+        const dayMatch = day === "전체" || item.day === day;
         const placeMatch = place === "전체" || item.location === place;
         return dayMatch && placeMatch;
     });

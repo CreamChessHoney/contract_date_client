@@ -3,7 +3,7 @@
 
 import styled from "@emotion/styled";
 import Image from "next/image";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Modal from "../common/modal";
 import QuestionnaireForm from "./questionnaireform";
 
@@ -14,13 +14,20 @@ export interface TicketData {
     time?: string,
     des: string,
     tags: string[],
-    image?: { src: string, alt: string }
+    image?: { src: string, alt: string },
+    photo?: Blob | null
 }
 
 const Ticket = ({ data }: { data: TicketData }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
+    const [photoUrl, setPhotoUrl] = useState<string>();
     const panelId = useId();
+    const detailImage = photoUrl ? { src: photoUrl, alt: `${data.place} 티켓 사진` } : data.image;
+
+    useEffect(() => () => {
+        if (photoUrl) URL.revokeObjectURL(photoUrl);
+    }, [photoUrl]);
 
     return (
         <TicketWrapper data-open={isOpen}>
@@ -54,7 +61,10 @@ const Ticket = ({ data }: { data: TicketData }) => {
                             <SupportBtn
                                 type="button"
                                 aria-haspopup="dialog"
-                                onClick={() => setIsDetailOpen(true)}
+                                onClick={() => {
+                                    if (data.photo) setPhotoUrl(URL.createObjectURL(data.photo));
+                                    setIsDetailOpen(true);
+                                }}
                             >
                                 상세정보
                             </SupportBtn>
@@ -81,11 +91,12 @@ const Ticket = ({ data }: { data: TicketData }) => {
                         title: `${data.place} 상세정보`,
                         hideTitle: true,
                         showCloseButton: true,
-                        content: data.image && (
+                        content: detailImage && (
                             <DetailMedia>
                                 <Image
-                                    src={data.image.src}
-                                    alt={data.image.alt}
+                                    src={detailImage.src}
+                                    alt={detailImage.alt}
+                                    unoptimized={Boolean(photoUrl)}
                                     fill
                                     sizes="(max-width: 392px) 80vw, 306px"
                                 />
@@ -93,7 +104,10 @@ const Ticket = ({ data }: { data: TicketData }) => {
                         ),
                         description: data.des,
                     }}
-                    onClose={() => setIsDetailOpen(false)}
+                    onClose={() => {
+                        setIsDetailOpen(false);
+                        setPhotoUrl(undefined);
+                    }}
                 />
             )}
         </TicketWrapper>
@@ -282,7 +296,7 @@ const FormPanel = styled.div`
     grid-template-rows: minmax(var(--ticket-gap, 0px), 0fr);
     transition: grid-template-rows var(--ticket-expand-duration) ease;
 
-    ${TicketWrapper}[data-open="true"] & {
+    article[data-open="true"] & {
         grid-template-rows: minmax(var(--ticket-gap, 0px), 1fr);
     }
 
@@ -299,7 +313,7 @@ const FormClip = styled.div`
     visibility: hidden;
     transition: visibility 0s var(--ticket-expand-duration);
 
-    ${TicketWrapper}[data-open="true"] & {
+    article[data-open="true"] & {
         visibility: visible;
         transition-delay: 0s;
     }

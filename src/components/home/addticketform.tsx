@@ -1,11 +1,14 @@
 'use client'
 
 import styled from "@emotion/styled";
+import { css } from "@emotion/react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import type { TicketData } from "./ticket";
+import { ticketDays } from "./ticketdays";
+import TimeWheelPicker from "./timewheelpicker";
 
-export type RegisterTicket = (ticket: TicketData, photo: File | null) => void;
+export type RegisterTicket = (ticket: TicketData, photo: File | null) => Promise<void>;
 
 interface AddTicketFormProps {
     onRegister: RegisterTicket;
@@ -60,8 +63,14 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
     const [payment, setPayment] = useState(splitPayment);
     const [photo, setPhoto] = useState<{ file: File; preview: string } | null>(null);
     const [photoError, setPhotoError] = useState(false);
+    const [scheduleDay, setScheduleDay] = useState("");
+    const [start, setStart] = useState("");
+    const [end, setEnd] = useState("");
+    const [editingTime, setEditingTime] = useState<"start" | "end" | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [saveError, setSaveError] = useState(false);
     const previewUrl = useRef<string | null>(null);
-    const canRegister = Boolean(place.trim() && description.trim());
+    const canRegister = Boolean(place.trim() && description.trim() && scheduleDay && start && end && !saving);
     const showsPrice = payment === splitPayment;
 
     useEffect(() => () => {
@@ -84,7 +93,7 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
         setPhotoError(false);
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (!canRegister) return;
 
@@ -94,12 +103,21 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
         const price = fields.get("price");
         if (showsPrice && price) tags.push(`인당 ${price}만원`);
 
-        onRegister({
-            place: place.trim(),
-            location: String(fields.get("location")),
-            des: description.trim(),
-            tags,
-        }, photo?.file ?? null);
+        setSaving(true);
+        setSaveError(false);
+        try {
+            await onRegister({
+                place: place.trim(),
+                location: String(fields.get("location")),
+                day: scheduleDay,
+                time: `${start}~${end}`,
+                des: description.trim(),
+                tags,
+            }, photo?.file ?? null);
+        } catch {
+            setSaving(false);
+            setSaveError(true);
+        }
     };
 
     return (
@@ -120,6 +138,33 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
             <TicketDivider aria-hidden="true" />
 
             <FormBody>
+                <Schedule>
+                    <FieldLabel>
+                        <FieldTitle>날짜</FieldTitle>
+                        <select required value={scheduleDay} onChange={event => setScheduleDay(event.target.value)}>
+                            <option value="">선택</option>
+                            {ticketDays.map(day => <option key={day} value={day}>{day.replace(".", "/")}</option>)}
+                        </select>
+                    </FieldLabel>
+                    <FieldLabel>
+                        <FieldTitle>시작 시각</FieldTitle>
+                        <button type="button" aria-haspopup="dialog" aria-label={`시작 시각 ${start || "선택"}`}
+                            onClick={() => setEditingTime("start")}>{start || "선택"}</button>
+                    </FieldLabel>
+                    <FieldLabel>
+                        <FieldTitle>종료 시각</FieldTitle>
+                        <button type="button" aria-haspopup="dialog" aria-label={`종료 시각 ${end || "선택"}`}
+                            onClick={() => setEditingTime("end")}>{end || "선택"}</button>
+                    </FieldLabel>
+                </Schedule>
+                {editingTime && (
+                    <TimeWheelPicker
+                        label={editingTime === "start" ? "시작 시각" : "종료 시각"}
+                        value={editingTime === "start" ? start : end}
+                        onApply={editingTime === "start" ? setStart : setEnd}
+                        onClose={() => setEditingTime(null)}
+                    />
+                )}
                 <TagList>
                     {tagGroups.map((group) => <Choices key={group.name} {...group} />)}
                     <Choices
@@ -167,6 +212,7 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
             </FormBody>
 
             <FormFooter>
+                {saveError && <span role="alert">티켓을 저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해주세요.</span>}
                 <RegisterButton type="submit" disabled={!canRegister}>등록하기</RegisterButton>
                 <CancelButton type="button" onClick={onCancel}>취소</CancelButton>
             </FormFooter>
@@ -357,7 +403,7 @@ const PriceTag = styled.span`
     font-weight: 600;
 `;
 
-const PriceInput = styled.input`
+const compactField = css`
     width: 100%;
     border: 0;
     border-radius: 8px;
@@ -367,12 +413,40 @@ const PriceInput = styled.input`
     font-size: 12px;
     padding: 3px 8px;
 
+    &:focus-visible {
+        background: #FFFFFF26;
+    }
+`;
+
+const PriceInput = styled.input`
+    ${compactField}
     &::placeholder {
         color: #FFFFFF99;
     }
+`;
 
-    &:focus-visible {
-        background: #FFFFFF26;
+const Schedule = styled.div`
+    display: grid;
+    grid-template-columns: minmax(0, 0.65fr) repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    button, select {
+        ${compactField}
+        min-width: 0;
+        min-height: 32px;
+        text-align: start;
+        cursor: pointer;
+        &:focus-visible {
+            outline: 2px solid #FFBF00;
+            outline-offset: 1px;
+        }
+    }
+
+    @media (max-width: 380px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        label:first-child {
+            grid-column: 1 / -1;
+        }
     }
 `;
 

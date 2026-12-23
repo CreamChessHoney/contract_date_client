@@ -1,8 +1,9 @@
 'use client'
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
-import dDay from "@/lib/calculatedday";
+import useCountdown from "@/lib/calculatedday";
+import { loadTickets, saveTicket } from "@/lib/ticketstorage";
 
 import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
@@ -17,22 +18,25 @@ const Home = () => {
   const [day, setDay] = useState("전체");
   const [place, setPlace] = useState("전체");
   const [addedTickets, setAddedTickets] = useState<TicketEntry[]>([]);
-  const photoUrls = useRef<string[]>([]);
+  const [loadError, setLoadError] = useState(false);
+  const countdown = useCountdown();
 
   useEffect(() => {
-    const urls = photoUrls.current;
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+    let active = true;
+    loadTickets().then(tickets => {
+      if (active) setAddedTickets(previous => {
+        const existing = new Set(previous.map(ticket => ticket.id));
+        return [...previous, ...tickets.filter(ticket => !existing.has(ticket.id))];
+      });
+    }).catch(() => {
+      if (active) setLoadError(true);
+    });
+    return () => { active = false; };
   }, []);
 
-  const registerTicket: RegisterTicket = (ticket, photo) => {
-    const src = photo ? URL.createObjectURL(photo) : undefined;
-    if (src) photoUrls.current.push(src);
-
-    setAddedTickets((previous) => [{
-      ...ticket,
-      id: `added-${previous.length + 1}`,
-      image: src ? { src, alt: `${ticket.place} 티켓 사진` } : undefined,
-    }, ...previous]);
+  const registerTicket: RegisterTicket = async (ticket, photo) => {
+    const entry = await saveTicket(ticket, photo);
+    setAddedTickets(previous => [entry, ...previous.filter(item => item.id !== entry.id)]);
     setDay("전체");
     setPlace("전체");
   };
@@ -40,7 +44,7 @@ const Home = () => {
   return (
     <HomeLayout>
       <InfoContainer>
-        <DdayTitle>D-{dDay}</DdayTitle>
+        <DdayTitle>{countdown}</DdayTitle>
         <CoupleText>총<CoupleCount>{Mockcouple}</CoupleCount>커플 매칭</CoupleText>
       </InfoContainer>
       <TitleContainer>
@@ -56,6 +60,7 @@ const Home = () => {
         <DayFillterBox value={day} onChange={setDay} />
         <PlaceFillterBox value={place} onChange={setPlace} />
       </FillterContainer>
+      {loadError && <StorageAlert role="alert">이 브라우저에 저장한 티켓을 불러오지 못했어요.</StorageAlert>}
       <TicketBox day={day} place={place} addedTickets={addedTickets} />
       <Bottomgradient />
       <Navbar />
@@ -63,6 +68,10 @@ const Home = () => {
   )
 };
 export default Home;
+
+const StorageAlert = styled.p`
+  color: white;
+`;
 
 const HomeLayout = styled.section`
   min-height: 100vh;

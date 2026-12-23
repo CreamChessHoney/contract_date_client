@@ -109,7 +109,7 @@ const Modal = ({ options, onClose, step, placement = "center", ref }: ModalProps
                         {title}
                     </ModalTitle>
                 )}
-                {content != null && <ModalContent>{content}</ModalContent>}
+                {content != null && <ModalContent className="modal-content">{content}</ModalContent>}
                 {description && <ModalDescription id={descriptionId}>{description}</ModalDescription>}
                 {(primaryAction || secondaryAction) && (
                     <ModalActions>
@@ -220,7 +220,7 @@ const ModalLayout = styled.div`
     padding: 24px min(7vw, 26px) 16px;
     text-align: center;
 
-    [data-placement="bottom"] & {
+    [data-placement="bottom"] > & {
         display: block;
         min-height: 0;
         padding: 0;
@@ -255,7 +255,7 @@ const ModalDescription = styled.p`
     line-height: 1.4;
     overflow-wrap: anywhere;
 
-    ${ModalContent} + & {
+    .modal-content + & {
         margin-block: 16px 20px;
     }
 `;

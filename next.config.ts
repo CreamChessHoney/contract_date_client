@@ -5,9 +5,6 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
   },
-  compiler: {
-    emotion: true,
-  },
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,

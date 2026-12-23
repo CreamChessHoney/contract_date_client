@@ -27,9 +27,10 @@ const Addticketbutton = ({ onRegister }: { onRegister: RegisterTicket }) => {
                         content: (
                             <AddTicketForm
                                 onCancel={dismiss}
-                                onRegister={(ticket, photo) => {
-                                    onRegister(ticket, photo);
-                                    dismiss();
+                                onRegister={async (ticket, photo) => {
+                                    const modal = modalRef.current;
+                                    await onRegister(ticket, photo);
+                                    modal?.dismiss();
                                 }}
                             />
                         ),
