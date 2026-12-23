@@ -1,6 +1,5 @@
 import styled from "@emotion/styled";
-import { useId, useLayoutEffect, useRef, useState } from "react";
-import Modal, { type ModalHandle } from "../common/modal";
+import { useId, useLayoutEffect, useRef } from "react";
 
 const rowHeight = 36;
 const twoDigits = (value: number) => String(value).padStart(2, "0");
@@ -13,7 +12,7 @@ interface WheelProps {
     onChange: (value: number) => void;
 }
 
-function Wheel({ unit, count, initial, value, onChange }: WheelProps) {
+export default function TimeWheel({ unit, count, initial, value, onChange }: WheelProps) {
     const ref = useRef<HTMLDivElement>(null);
     const id = useId();
     // A closed dialog has no scrollable layout. Set the initial position
@@ -72,47 +71,6 @@ function Wheel({ unit, count, initial, value, onChange }: WheelProps) {
         </WheelList>
     );
 }
-
-interface TimeWheelPickerProps {
-    label: string;
-    value: string;
-    onApply: (time: string) => void;
-    onClose: () => void;
-}
-
-export default function TimeWheelPicker({ label, value, onApply, onClose }: TimeWheelPickerProps) {
-    const [initialHour, initialMinute] = (value || "09:00").split(":").map(Number);
-    const [hour, setHour] = useState(initialHour);
-    const [minute, setMinute] = useState(initialMinute);
-    const modal = useRef<ModalHandle>(null);
-
-    return (
-        <Modal ref={modal} onClose={onClose} options={{
-            title: `${label} 선택`,
-            content: (
-                <Wheels>
-                    <Wheel unit="시" count={24} initial={initialHour} value={hour} onChange={setHour} />
-                    <span aria-hidden="true">:</span>
-                    <Wheel unit="분" count={60} initial={initialMinute} value={minute} onChange={setMinute} />
-                </Wheels>
-            ),
-            primaryAction: { label: "적용", onClick: () => {
-                onApply(`${twoDigits(hour)}:${twoDigits(minute)}`);
-                modal.current?.dismiss();
-            } },
-            secondaryAction: { label: "취소" },
-        }} />
-    );
-}
-
-const Wheels = styled.div`
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    align-items: center;
-    gap: 8px;
-    color: #FFBF00;
-    font-variant-numeric: tabular-nums;
-`;
 
 const WheelList = styled.div`
     height: ${rowHeight * 3}px;
