@@ -33,14 +33,19 @@ npm run lint
 ```
 src/
 ├── app/           # Next.js App Router (라우트, 레이아웃, 글로벌 스타일)
-├── components/    # 공용 컴포넌트 (icons, modal 등)
-├── lib/           # 유틸리티 (Emotion 레지스트리, 폰트 설정, 날짜 계산)
+├── components/    # 공통 UI와 홈 화면 (registration: 티켓 등록, application: 지원)
+├── domain/        # 티켓 모델·저장소 계약·등록 및 필터 규칙, D-day 계산
+├── data/tickets/  # IndexedDB 저장소 구현과 예시 티켓
+├── hooks/         # 화면 상태, 저장소 호출, 브라우저 자원 수명 관리
+├── lib/           # Emotion 레지스트리, 폰트 설정
 └── fonts/         # 로컬 폰트 파일 (next/font로 로드)
 public/
 └── assets/        # URL로 참조하는 정적 에셋 (배경 SVG 등)
 ```
 
 > 참고: `import`로 가져오는 것은 `src/`, URL 문자열로 참조하는 것만 `public/`에 둡니다.
+
+홈 페이지에서 `useTicketFeed`에 저장소 구현을 전달합니다. 등록·조회 흐름은 `TicketRepository` 계약을 사용하고, `domain/`은 React나 IndexedDB를 가져오지 않습니다.
 
 ## Convention
 
