@@ -4,9 +4,9 @@ import styled from "@emotion/styled";
 import { useId, useState, type FormEvent } from "react";
 import Modal, { type ModalOptions } from "../common/modal";
 
-const questions = [
-    { id: "scariestRide", prompt: "타본 제일 무서운 놀이기구를 알려주세요" },
-    { id: "expectation", prompt: "이번 만남에서 가장 기대되는 것을 알려주세요" },
+const defaultQuestions = [
+    "타본 제일 무서운 놀이기구를 알려주세요",
+    "이번 만남에서 가장 기대되는 것을 알려주세요",
 ];
 
 type SubmissionStep = "check" | "complete";
@@ -38,12 +38,12 @@ const QuestionField = ({
     </QuestionRow>
 );
 
-const QuestionnaireForm = () => {
+const QuestionnaireForm = ({ questions = defaultQuestions }: { questions?: string[] }) => {
     const titleId = useId();
     const [answers, setAnswers] = useState<Record<string, string>>({});
     const [hasAgreed, setHasAgreed] = useState(false);
     const [submissionStep, setSubmissionStep] = useState<SubmissionStep | null>(null);
-    const canSubmit = hasAgreed && questions.every(({ id }) => Boolean(answers[id]?.trim()));
+    const canSubmit = hasAgreed && questions.every((_, index) => Boolean(answers[index]?.trim()));
 
     const modalOptions: Record<SubmissionStep, ModalOptions> = {
         check: {
@@ -79,12 +79,12 @@ const QuestionnaireForm = () => {
 
             <QuestionViewport>
                 <QuestionList role="region" aria-label="질문 및 답변" tabIndex={0}>
-                    {questions.map(({ id, prompt }, index) => (
+                    {questions.map((prompt, index) => (
                         <QuestionField
-                            key={id}
-                            name={id}
+                            key={index}
+                            name={String(index)}
                             prompt={`Q${index + 1}. ${prompt}`}
-                            value={answers[id] ?? ""}
+                            value={answers[index] ?? ""}
                             onChange={updateAnswer}
                             required
                         />
