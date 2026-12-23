@@ -4,22 +4,11 @@
 import styled from "@emotion/styled";
 import Image from "next/image";
 import { useEffect, useId, useState } from "react";
+import type { TicketEntry } from "@/domain/tickets/ticket";
 import Modal from "../common/modal";
 import QuestionnaireForm from "./questionnaireform";
 
-export interface TicketData {
-    place: string,
-    location: string,
-    day?: string,
-    time?: string,
-    des: string,
-    tags: string[],
-    questions?: string[],
-    image?: { src: string, alt: string },
-    photo?: Blob | null
-}
-
-const Ticket = ({ data }: { data: TicketData }) => {
+const Ticket = ({ data }: { data: TicketEntry }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isDetailOpen, setIsDetailOpen] = useState(false);
     const [photoUrl, setPhotoUrl] = useState<string>();

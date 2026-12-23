@@ -4,11 +4,9 @@ import styled from "@emotion/styled";
 import { css } from "@emotion/react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import type { TicketData } from "./ticket";
-import { ticketDays } from "./ticketdays";
+import type { RegisterTicket } from "@/domain/tickets/ticket";
+import { ticketDays } from "@/domain/tickets/catalog";
 import TimeWheelPicker from "./timewheelpicker";
-
-export type RegisterTicket = (ticket: TicketData, photo: File | null) => Promise<void>;
 
 interface AddTicketFormProps {
     onRegister: RegisterTicket;
@@ -163,7 +161,8 @@ const AddTicketForm = ({ onRegister, onCancel }: AddTicketFormProps) => {
                 des: description.trim(),
                 tags,
                 questions,
-            }, photo?.file ?? null);
+                photo: photo?.file ?? null,
+            });
         } catch {
             setSaving(false);
             setSaveError(true);

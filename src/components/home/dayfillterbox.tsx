@@ -2,7 +2,7 @@
 'use client'
 
 import Fillter from "./fillter";
-import { ticketDays } from "./ticketdays";
+import { ticketDays } from "@/domain/tickets/catalog";
 import styled from "@emotion/styled";
 
 interface DayFillterBoxProps {

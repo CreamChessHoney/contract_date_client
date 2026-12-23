@@ -3,14 +3,13 @@
 import { useEffect, useState } from "react";
 import styled from "@emotion/styled";
 import useCountdown from "@/lib/calculatedday";
-import { loadTickets, saveTicket } from "@/lib/ticketstorage";
+import { indexedDbTickets } from "@/data/tickets/indexeddb";
 
 import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
 
 import { DayFillterBox, PlaceFillterBox, TicketBox, Addticketbutton } from "@/components/home/home";
-import type { RegisterTicket } from "@/components/home/addticketform";
-import type { TicketEntry } from "@/components/home/ticketbox";
+import type { RegisterTicket, TicketEntry } from "@/domain/tickets/ticket";
 
 const Mockcouple = 29;
 
@@ -23,7 +22,7 @@ const Home = () => {
 
   useEffect(() => {
     let active = true;
-    loadTickets().then(tickets => {
+    indexedDbTickets.loadTickets().then(tickets => {
       if (active) setAddedTickets(previous => {
         const existing = new Set(previous.map(ticket => ticket.id));
         return [...previous, ...tickets.filter(ticket => !existing.has(ticket.id))];
@@ -34,8 +33,8 @@ const Home = () => {
     return () => { active = false; };
   }, []);
 
-  const registerTicket: RegisterTicket = async (ticket, photo) => {
-    const entry = await saveTicket(ticket, photo);
+  const registerTicket: RegisterTicket = async ticket => {
+    const entry = await indexedDbTickets.saveTicket(ticket);
     setAddedTickets(previous => [entry, ...previous.filter(item => item.id !== entry.id)]);
     setDay("전체");
     setPlace("전체");
