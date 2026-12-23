@@ -2,54 +2,113 @@
 'use client'
 
 import styled from "@emotion/styled";
+import Image from "next/image";
+import { useId, useState } from "react";
+import Modal from "../common/modal";
+import QuestionnaireForm from "./questionnaireform";
 
-interface DATA {
+export interface TicketData {
     place: string,
     location: string,
-    day: string,
-    time: string,
+    day?: string,
+    time?: string,
     des: string,
-    tags: string[]
+    tags: string[],
+    image?: { src: string, alt: string }
 }
 
-const Ticket = ({ data }: { data: DATA }) => {
+const Ticket = ({ data }: { data: TicketData }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const [isDetailOpen, setIsDetailOpen] = useState(false);
+    const panelId = useId();
+
     return (
-        <TicketLayout>
-            <LeftBlock>
-                <LocationBox>
-                    <Location>{data.location}</Location>
-                    <DayTimeBox>
-                        <Day>{data.day}</Day>
-                        <Time>{data.time}</Time>
-                    </DayTimeBox>
-                </LocationBox>
-                <Place>{data.place}</Place>
-            </LeftBlock>
+        <TicketWrapper data-open={isOpen}>
+            <TicketLayout>
+                <LeftBlock>
+                    <LocationBox>
+                        <Location>{data.location}</Location>
+                        {(data.day || data.time) && (
+                            <DayTimeBox>
+                                {data.day && <Day>{data.day}</Day>}
+                                {data.time && <Time>{data.time}</Time>}
+                            </DayTimeBox>
+                        )}
+                    </LocationBox>
+                    <Place>{data.place}</Place>
+                </LeftBlock>
 
-            <CenterBlock>
-                <InfroBox>
-                    <Des>{data.des}</Des>
+                <CenterBlock>
+                    <InfroBox>
+                        <Des>{data.des}</Des>
 
-                    <RightBlock>
-                        <SupportBtn>지원하기</SupportBtn>
-                        <SupportBtn>상세정보</SupportBtn>
-                    </RightBlock>
-                </InfroBox>
+                        <RightBlock>
+                            <SupportBtn
+                                type="button"
+                                aria-controls={panelId}
+                                aria-expanded={isOpen}
+                                onClick={() => setIsOpen((prev) => !prev)}
+                            >
+                                지원하기
+                            </SupportBtn>
+                            <SupportBtn
+                                type="button"
+                                aria-haspopup="dialog"
+                                onClick={() => setIsDetailOpen(true)}
+                            >
+                                상세정보
+                            </SupportBtn>
+                        </RightBlock>
+                    </InfroBox>
 
-                <TagRow>
-                    {data.tags.map((tag, index) => (
-                        <Tag key={index}>#{tag}</Tag>
-                    ))}
-                </TagRow>
-            </CenterBlock>
-        </TicketLayout>
+                    <TagRow>
+                        {data.tags.map((tag, index) => (
+                            <Tag key={index}>#{tag}</Tag>
+                        ))}
+                    </TagRow>
+                </CenterBlock>
+            </TicketLayout>
+
+            <FormPanel id={panelId} inert={!isOpen}>
+                <FormClip>
+                    <QuestionnaireForm />
+                </FormClip>
+            </FormPanel>
+
+            {isDetailOpen && (
+                <Modal
+                    options={{
+                        title: `${data.place} 상세정보`,
+                        hideTitle: true,
+                        showCloseButton: true,
+                        content: data.image && (
+                            <DetailMedia>
+                                <Image
+                                    src={data.image.src}
+                                    alt={data.image.alt}
+                                    fill
+                                    sizes="(max-width: 392px) 80vw, 306px"
+                                />
+                            </DetailMedia>
+                        ),
+                        description: data.des,
+                    }}
+                    onClose={() => setIsDetailOpen(false)}
+                />
+            )}
+        </TicketWrapper>
     )
 }
 
 export default Ticket;
 
+const TicketWrapper = styled.article`
+    width: 100%;
+    flex-shrink: 0;
+    --ticket-expand-duration: 350ms;
+`;
 
-const TicketLayout = styled.section`
+const TicketLayout = styled.div`
     width: 100%;
     aspect-ratio: 366 / 82;
     flex-shrink: 0;
@@ -188,7 +247,6 @@ const SupportBtn = styled.button`
     font-weight: 800;
     line-height: normal;
     cursor: pointer;
-    outline: none;
     text-align: center;
     padding: 0;
 
@@ -206,4 +264,47 @@ const InfroBox = styled.div`
     align-items: center;
     min-width: 0;
     width: 100%;
+`;
+
+const DetailMedia = styled.div`
+    position: relative;
+    aspect-ratio: 308 / 150;
+
+    img {
+        object-fit: cover;
+    }
+`;
+
+const FormPanel = styled.div`
+    display: grid;
+    width: 94%;
+    margin-inline: auto;
+    grid-template-rows: minmax(var(--ticket-gap, 0px), 0fr);
+    transition: grid-template-rows var(--ticket-expand-duration) ease;
+
+    ${TicketWrapper}[data-open="true"] & {
+        grid-template-rows: minmax(var(--ticket-gap, 0px), 1fr);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+`;
+
+const FormClip = styled.div`
+    min-height: 0;
+    overflow: hidden;
+    background: #084700 url("/assets/form_background.svg") center / cover no-repeat;
+    opacity: 0.8;
+    visibility: hidden;
+    transition: visibility 0s var(--ticket-expand-duration);
+
+    ${TicketWrapper}[data-open="true"] & {
+        visibility: visible;
+        transition-delay: 0s;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
 `;

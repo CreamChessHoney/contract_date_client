@@ -2,26 +2,55 @@
 'use client'
 
 import styled from "@emotion/styled";
+import { useRef, useState } from "react";
+import Modal, { type ModalHandle } from "../common/modal";
+import AddTicketForm, { type RegisterTicket } from "./addticketform";
 
+const Addticketbutton = ({ onRegister }: { onRegister: RegisterTicket }) => {
+    const [isOpen, setIsOpen] = useState(false);
+    const modalRef = useRef<ModalHandle>(null);
 
+    const dismiss = () => modalRef.current?.dismiss();
 
-const Addticketbutton = () => {
     return (
-        <TicketLayout>
-
-            <Place>티켓 추가하기</Place>
-
-        </TicketLayout>
-    )
-}
+        <>
+            <TicketLayout type="button" aria-haspopup="dialog" onClick={() => setIsOpen(true)}>
+                <Place>티켓 추가하기</Place>
+            </TicketLayout>
+            {isOpen && (
+                <Modal
+                    ref={modalRef}
+                    placement="bottom"
+                    options={{
+                        title: "티켓 추가하기",
+                        hideTitle: true,
+                        content: (
+                            <AddTicketForm
+                                onCancel={dismiss}
+                                onRegister={(ticket, photo) => {
+                                    onRegister(ticket, photo);
+                                    dismiss();
+                                }}
+                            />
+                        ),
+                    }}
+                    onClose={() => setIsOpen(false)}
+                />
+            )}
+        </>
+    );
+};
 
 export default Addticketbutton;
 
 
-const TicketLayout = styled.section`
+const TicketLayout = styled.button`
     width: 30%;
     aspect-ratio: 366 / 82;
     flex-shrink: 0;
+    min-height: 28px;
+    border: 0;
+    padding: 0;
     background: url("/assets/ticket_background.svg") center / 100% 100% no-repeat;
     display: flex;
     align-items: center;
@@ -50,7 +79,7 @@ const TicketLayout = styled.section`
 
 
 
-const Place = styled.p`
+const Place = styled.span`
     font-family: var(--font-hs);
     font-size: 12px;
     color: #FFBF00;

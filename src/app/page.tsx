@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import styled from "@emotion/styled";
 import dDay from "@/lib/calculatedday";
 
@@ -8,12 +8,34 @@ import Bottomgradient from "@/components/common/bottomgradient";
 import Navbar from "@/components/common/navbar";
 
 import { DayFillterBox, PlaceFillterBox, TicketBox, Addticketbutton } from "@/components/home/home";
+import type { RegisterTicket } from "@/components/home/addticketform";
+import type { TicketEntry } from "@/components/home/ticketbox";
 
 const Mockcouple = 29;
 
 const Home = () => {
   const [day, setDay] = useState("전체");
   const [place, setPlace] = useState("전체");
+  const [addedTickets, setAddedTickets] = useState<TicketEntry[]>([]);
+  const photoUrls = useRef<string[]>([]);
+
+  useEffect(() => {
+    const urls = photoUrls.current;
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
+
+  const registerTicket: RegisterTicket = (ticket, photo) => {
+    const src = photo ? URL.createObjectURL(photo) : undefined;
+    if (src) photoUrls.current.push(src);
+
+    setAddedTickets((previous) => [{
+      ...ticket,
+      id: `added-${previous.length + 1}`,
+      image: src ? { src, alt: `${ticket.place} 티켓 사진` } : undefined,
+    }, ...previous]);
+    setDay("전체");
+    setPlace("전체");
+  };
 
   return (
     <HomeLayout>
@@ -28,13 +50,13 @@ const Home = () => {
         <MainTitle>계약연애소</MainTitle>
       </TitleContainer>
 
-      <Addticketbutton />
+      <Addticketbutton onRegister={registerTicket} />
 
       <FillterContainer>
         <DayFillterBox value={day} onChange={setDay} />
         <PlaceFillterBox value={place} onChange={setPlace} />
       </FillterContainer>
-      <TicketBox day={day} place={place} />
+      <TicketBox day={day} place={place} addedTickets={addedTickets} />
       <Bottomgradient />
       <Navbar />
     </HomeLayout>
